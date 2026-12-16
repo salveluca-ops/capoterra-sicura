@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { pulisciSessioniScadute } from "@/lib/auth/sessione";
 import { giornoPrecedente } from "@/lib/date";
+import { pulisciEmailSimulate } from "@/lib/email";
 import { comeBooleano, leggiImpostazioni } from "@/lib/impostazioni";
 import { pulisciLimitiVecchi } from "@/lib/limite-invii";
 import { registra } from "@/lib/registro";
@@ -32,7 +33,7 @@ export async function GET(req: NextRequest) {
     ? await inviaReportGiornaliero(giorno)
     : { giorno, inviati: [], saltati: [{ tipologia: "tutte", motivo: "report disattivato" }] };
 
-  await Promise.all([pulisciLimitiVecchi(), pulisciSessioniScadute()]);
+  await Promise.all([pulisciLimitiVecchi(), pulisciSessioniScadute(), pulisciEmailSimulate()]);
   await registra(null, "report_notturno", esito);
   return Response.json(esito);
 }

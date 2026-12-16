@@ -56,7 +56,7 @@ npm run db:seed              # tipologie di esempio + primo amministratore (ADMI
 npm run dev                  # http://localhost:3000
 ```
 
-Senza `SMTP_URL` le email non partono: il loro contenuto viene scritto nel terminale.
+In modalità simulata le email non partono: si leggono nell'area riservata, pagina Email.
 Per provare il report notturno:
 
 ```bash
@@ -67,14 +67,21 @@ Altri comandi: `npm test` (test unitari), `npm run lint`, `npm run typecheck`, `
 una modifica a `src/db/schema.ts`), `npm run db:studio`.
 
 ## Pubblicazione su Vercel
-1. Crea un database PostgreSQL con PostGIS (ad esempio Neon dal Marketplace di Vercel, regione Europa).
-2. Importa il repository su Vercel e imposta le variabili d'ambiente di `.env.example`
-   (`DATABASE_URL`, `SITO_URL`, `SEGRETO_APP`, `CRON_SECRET`, `SMTP_URL`, `EMAIL_MITTENTE`, eventualmente Turnstile).
-3. Il comando di build `vercel-build` applica le migrazioni prima di compilare.
-4. Esegui una volta `npm run db:seed` puntando al database di produzione per creare il primo amministratore,
-   poi cambia la password dal Profilo.
-5. Il cron notturno è definito in `vercel.json`. Sul piano Hobby Vercel lo esegue una volta al giorno
-   entro l'ora indicata.
+1. Su Vercel: **Add New → Project**, scegli il repository `capoterra-sicura` e premi **Deploy**
+   (il primo deploy fallisce perché manca il database: è normale).
+2. Nel progetto: **Storage → Create Database → Neon** (regione Europa), collegalo al progetto.
+   Vercel aggiunge da solo `DATABASE_URL`.
+3. In **Settings → Environment Variables** aggiungi:
+   `ADMIN_EMAIL`, `ADMIN_PASSWORD` (almeno 12 caratteri), `SEGRETO_APP` e `CRON_SECRET`
+   (due frasi lunghe e casuali, diverse tra loro).
+4. **Deployments → ⋯ → Redeploy**. A ogni deploy `vercel-build` crea o aggiorna le tabelle, inserisce
+   le tipologie di esempio (solo se non ce ne sono) e il primo amministratore (solo se non esiste), poi compila il sito.
+5. Accedi da `/accesso` e cambia subito la password dal Profilo.
+
+Le email sono **simulate** (`EMAIL_MODALITA=simulato`, predefinito): non partono e si leggono in
+Area riservata → Email, PDF compresi. Per l'invio reale imposta `EMAIL_MODALITA=smtp`, `SMTP_URL` ed `EMAIL_MITTENTE`.
+
+Il cron notturno è definito in `vercel.json`. Sul piano Hobby Vercel lo esegue una volta al giorno entro l'ora indicata.
 
 ## Struttura
 ```

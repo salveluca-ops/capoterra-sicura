@@ -12,6 +12,7 @@ export async function Navigazione() {
           { href: "/area-riservata/tipologie", testo: "Tipologie" },
           { href: "/area-riservata/utenti", testo: "Utenti" },
           { href: "/area-riservata/report", testo: "Report" },
+          { href: "/area-riservata/email", testo: "Email" },
           { href: "/area-riservata/impostazioni", testo: "Impostazioni" },
           { href: "/area-riservata/registro", testo: "Registro" },
         ]

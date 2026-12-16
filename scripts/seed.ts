@@ -1,5 +1,7 @@
 /**
- * Dati iniziali: tipologie di esempio e primo amministratore.
+ * Dati iniziali: tipologie di esempio (solo se non ce n'è nessuna) e primo
+ * amministratore (solo se l'email non esiste già). Si può rieseguire senza danni:
+ * su Vercel parte a ogni deploy.
  * Uso: npm run db:seed  (legge DATABASE_URL, ADMIN_EMAIL, ADMIN_PASSWORD)
  */
 import "dotenv/config";
@@ -21,16 +23,18 @@ const TIPOLOGIE = [
 ];
 
 async function main() {
-  const url = process.env.DATABASE_URL;
+  const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL non impostata");
   const sql = postgres(url, { max: 1 });
   const db = drizzle(sql, { schema });
 
-  await db
-    .insert(schema.tipologie)
-    .values(TIPOLOGIE.map((t, i) => ({ ...t, ordine: (i + 1) * 10 })))
-    .onConflictDoNothing({ target: schema.tipologie.nome });
-  console.log(`Tipologie presenti: ${TIPOLOGIE.length}`);
+  const esistenti = await db.select({ id: schema.tipologie.id }).from(schema.tipologie).limit(1);
+  if (esistenti.length === 0) {
+    await db.insert(schema.tipologie).values(TIPOLOGIE.map((t, i) => ({ ...t, ordine: (i + 1) * 10 })));
+    console.log(`Create ${TIPOLOGIE.length} tipologie di esempio`);
+  } else {
+    console.log("Tipologie già presenti: nessuna modifica");
+  }
 
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;

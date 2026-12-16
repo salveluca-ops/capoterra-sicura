@@ -200,6 +200,25 @@ export const reportInviati = pgTable(
   (t) => [primaryKey({ columns: [t.giorno, t.tipologiaId] })],
 );
 
+/**
+ * Email non spedite davvero (modalità di prova): restano consultabili
+ * dagli amministratori e vengono cancellate dopo 30 giorni.
+ */
+export const emailSimulate = pgTable(
+  "email_simulate",
+  {
+    id: serial("id").primaryKey(),
+    destinatari: text("destinatari").array().notNull(),
+    oggetto: text("oggetto").notNull(),
+    testo: text("testo").notNull(),
+    allegatoNome: text("allegato_nome"),
+    allegatoTipo: text("allegato_tipo"),
+    allegatoDati: bytea("allegato_dati"),
+    creatoIl: creatoIl(),
+  },
+  (t) => [index("email_simulate_creato_il_idx").on(t.creatoIl)],
+);
+
 export type Tipologia = typeof tipologie.$inferSelect;
 export type Segnalazione = typeof segnalazioni.$inferSelect;
 export type Utente = typeof utenti.$inferSelect;
