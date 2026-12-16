@@ -1,0 +1,14 @@
+# Database locale per lo sviluppo: PostgreSQL 17 con PostGIS.
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: capoterra
+      POSTGRES_PASSWORD: capoterra
+      POSTGRES_DB: capoterra
+    ports:
+      - "5432:5432"
+    volumes:
+      - dati-db:/var/lib/postgresql/data
+volumes:
+  dati-db:
