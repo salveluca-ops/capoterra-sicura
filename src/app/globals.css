@@ -1,16 +1,26 @@
 @import "tailwindcss";
 
+/*
+ * Palette della copertina "CAPOTERRA SiCura – Persone, territorio, futuro":
+ * blu istituzionale, sabbia, azzurro; rosso scuro dal simbolo Alleanza Sardegna.
+ * La scala "mare" è il blu (colore principale), "sabbia" il beige.
+ */
 @theme {
-  --color-mare-50: #eef7fb;
-  --color-mare-100: #d5ebf5;
-  --color-mare-200: #aed7ea;
-  --color-mare-500: #2b8cc0;
-  --color-mare-600: #1673a6;
-  --color-mare-700: #0b5c8a;
-  --color-mare-800: #0a4b70;
-  --color-mare-900: #0b3b57;
-  --color-sole-400: #f5b833;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+  --color-mare-50: #eef4fb;
+  --color-mare-100: #dce8f6;
+  --color-mare-200: #b5cfea;
+  --color-mare-500: #2c5f9e;
+  --color-mare-600: #124b8c;
+  --color-mare-700: #003a78;
+  --color-mare-800: #002f62;
+  --color-mare-900: #00244c;
+  --color-sabbia-50: #fbf7ee;
+  --color-sabbia-100: #f4ebd6;
+  --color-sabbia-200: #e2cfa0;
+  --color-sabbia-300: #d4bb80;
+  --color-azzurro-200: #b5cfea;
+  --color-rosso-700: #8b1a10;
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -19,7 +29,7 @@ html {
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  @apply bg-sabbia-50 text-slate-900 antialiased;
 }
 
 a {
@@ -28,4 +38,15 @@ a {
 
 :focus-visible {
   outline-offset: 2px;
+}
+
+/* Fascia a trattini come nella copertina */
+.trama-copertina {
+  background-image: repeating-linear-gradient(
+      to bottom,
+      rgb(255 255 255 / 0.75) 0 6px,
+      transparent 6px 14px
+    );
+  -webkit-mask-image: repeating-linear-gradient(to right, #000 0 44px, transparent 44px 52px);
+  mask-image: repeating-linear-gradient(to right, #000 0 44px, transparent 44px 52px);
 }
