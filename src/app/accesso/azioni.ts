@@ -11,6 +11,7 @@ import {
   sessioneInAttesa,
   verificaCodice,
 } from "@/lib/auth/sessione";
+import { assicuraDatiIniziali } from "@/lib/avvio";
 import { consentiInvio } from "@/lib/limite-invii";
 import { registra } from "@/lib/registro";
 import type { StatoModulo } from "@/lib/validazione";
@@ -27,6 +28,7 @@ export async function accedi(_prec: StatoModulo, dati: FormData): Promise<StatoM
     return { messaggio: "Troppi tentativi di accesso. Riprova tra un'ora." };
   }
 
+  await assicuraDatiIniziali();
   const [utente] = await db.select().from(schema.utenti).where(eq(schema.utenti.email, email));
   hashFittizio ??= hashPassword("password-fittizia-per-tempi-costanti");
   const ok = await verificaPassword(utente?.passwordHash ?? (await hashFittizio), password);
