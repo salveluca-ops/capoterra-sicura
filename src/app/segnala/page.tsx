@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { asc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { assicuraDatiIniziali } from "@/lib/avvio";
+import { assicuraDatiIniziali, ultimoErroreAvvio } from "@/lib/avvio";
 import { comeNumero, leggiImpostazioni } from "@/lib/impostazioni";
 import { Avviso, Caricamento } from "@/components/ui";
 import { ModuloSegnalazione } from "./modulo";
@@ -25,6 +25,11 @@ async function CaricaModulo() {
     return (
       <Avviso tipo="attenzione">
         Il modulo non è ancora disponibile: non è attiva nessuna tipologia di segnalazione. Riprova più tardi.
+        {ultimoErroreAvvio && (
+          <span className="mt-2 block font-mono text-xs" data-testid="errore-avvio">
+            Dettaglio tecnico: {ultimoErroreAvvio}
+          </span>
+        )}
       </Avviso>
     );
   }
