@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { pulisciSessioniScadute } from "@/lib/auth/sessione";
+import { applicaConservazione } from "@/lib/conservazione";
 import { giornoPrecedente } from "@/lib/date";
 import { pulisciEmailSimulate } from "@/lib/email";
 import { comeBooleano, leggiImpostazioni } from "@/lib/impostazioni";
@@ -21,7 +22,8 @@ function autorizzato(req: NextRequest) {
 
 /**
  * Lavoro notturno, avviato dal cron di Vercel subito dopo la mezzanotte
- * (ora italiana): report del giorno appena concluso e pulizia dei dati temporanei.
+ * (ora italiana): report del giorno appena concluso, pulizia dei dati temporanei e
+ * cancellazione di foto e segnalazioni chiuse oltre i tempi di conservazione.
  */
 export async function GET(req: NextRequest) {
   if (!autorizzato(req)) return new Response("Non autorizzato", { status: 401 });
@@ -34,6 +36,8 @@ export async function GET(req: NextRequest) {
     : { giorno, inviati: [], saltati: [{ tipologia: "tutte", motivo: "report disattivato" }] };
 
   await Promise.all([pulisciLimitiVecchi(), pulisciSessioniScadute(), pulisciEmailSimulate()]);
-  await registra(null, "report_notturno", esito);
-  return Response.json(esito);
+  // Dopo il report, così le segnalazioni del giorno sono già state inviate.
+  const conservazione = await applicaConservazione(imp);
+  await registra(null, "report_notturno", { ...esito, conservazione });
+  return Response.json({ ...esito, conservazione });
 }
