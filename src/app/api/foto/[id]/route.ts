@@ -20,7 +20,8 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/foto/[id]">) {
   return new Response(new Uint8Array(riga.dati), {
     headers: {
       "Content-Type": riga.tipoMime,
-      "Cache-Control": "private, max-age=3600",
+      // Niente cache: dopo una sfocatura si deve vedere subito la foto nuova.
+      "Cache-Control": "private, no-store",
       "Content-Disposition": "inline",
     },
   });

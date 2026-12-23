@@ -23,7 +23,9 @@ import {
   eliminaFoto,
   eliminaSegnalazione,
   modificaSegnalazione,
+  sfocaFoto,
 } from "../../azioni";
+import { FotoSfocabile } from "./foto-sfocabile";
 
 export const metadata: Metadata = { title: "Dettaglio segnalazione", robots: { index: false } };
 
@@ -90,26 +92,18 @@ export default async function PaginaDettaglio({ params }: PageProps<"/area-riser
             {d.foto.length === 0 ? (
               <p className="mt-2 text-slate-500">Nessuna foto allegata.</p>
             ) : (
-              <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+              <ul className="mt-3 grid gap-3 sm:grid-cols-2 [&>li:has(.editor-sfocatura)]:sm:col-span-2">
                 {d.foto.map((f, i) => (
                   <li key={f.id}>
-                    <a href={`/api/foto/${f.id}`} target="_blank" rel="noreferrer">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={`/api/foto/${f.id}`}
-                        alt={`Foto ${i + 1} della segnalazione`}
-                        width={f.larghezza}
-                        height={f.altezza}
-                        className="h-56 w-full rounded-lg object-cover"
-                      />
-                    </a>
-                    {admin && (
-                      <form action={eliminaFoto.bind(null, f.id)} className="mt-1">
-                        <button type="submit" className="text-sm font-medium text-red-700 underline">
-                          Elimina questa foto
-                        </button>
-                      </form>
-                    )}
+                    <FotoSfocabile
+                      fotoId={f.id}
+                      indice={i}
+                      larghezza={f.larghezza}
+                      altezza={f.altezza}
+                      azione={sfocaFoto.bind(null, f.id)}
+                      modificabile={admin}
+                      elimina={admin ? eliminaFoto.bind(null, f.id) : undefined}
+                    />
                   </li>
                 ))}
               </ul>

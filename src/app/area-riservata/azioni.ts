@@ -17,6 +17,7 @@ import { generaPasswordProvvisoria, hashPassword, verificaPassword } from "@/lib
 import { chiudiSessioniUtente } from "@/lib/auth/sessione";
 import { codiceSegnalazione } from "@/lib/codice";
 import { giornoPrecedente } from "@/lib/date";
+import { sfocaRiquadri } from "@/lib/foto";
 import { DEFINIZIONI_IMPOSTAZIONI, leggiImpostazioni, type ChiaveImpostazione } from "@/lib/impostazioni";
 import { emailCambioStato } from "@/lib/notifiche";
 import { registra } from "@/lib/registro";
@@ -166,6 +167,41 @@ export async function eliminaFoto(fotoId: string): Promise<void> {
   const [f] = await db.delete(schema.foto).where(eq(schema.foto.id, fotoId)).returning({ s: schema.foto.segnalazioneId });
   if (f) await registra(u.id, "foto_eliminata", { segnalazione: f.s, foto: fotoId });
   aggiorna();
+}
+
+const schemaRiquadri = z
+  .array(
+    z.object({
+      x: z.number().min(0).max(1),
+      y: z.number().min(0).max(1),
+      l: z.number().min(0.005).max(1),
+      a: z.number().min(0.005).max(1),
+    }),
+  )
+  .min(1, "Disegna almeno un riquadro sulla foto.")
+  .max(30, "Massimo 30 riquadri per volta.");
+
+/** Sfoca le zone indicate e sostituisce la foto: l'originale non resta da nessuna parte. */
+export async function sfocaFoto(fotoId: string, _prec: StatoModulo, dati: FormData): Promise<StatoModulo> {
+  const u = await richiediAmministratore();
+  let grezzi: unknown;
+  try {
+    grezzi = JSON.parse(String(dati.get("riquadri") ?? "[]"));
+  } catch {
+    return { messaggio: "Riquadri non validi." };
+  }
+  const esito = schemaRiquadri.safeParse(grezzi);
+  if (!esito.success) return { messaggio: esito.error.issues[0]?.message ?? "Riquadri non validi." };
+  const [f] = await db.select().from(schema.foto).where(eq(schema.foto.id, fotoId));
+  if (!f) return { messaggio: "Foto non trovata." };
+  const nuova = await sfocaRiquadri(f.dati, esito.data);
+  await db
+    .update(schema.foto)
+    .set({ dati: nuova.dati, larghezza: nuova.larghezza, altezza: nuova.altezza, tipoMime: "image/jpeg" })
+    .where(eq(schema.foto.id, fotoId));
+  await registra(u.id, "foto_sfocata", { segnalazione: f.segnalazioneId, foto: fotoId, riquadri: esito.data.length });
+  aggiorna();
+  return { ok: true, messaggio: "Foto sfocata." };
 }
 
 // ------------------------------------------------------------------ tipologie
