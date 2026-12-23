@@ -80,6 +80,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link href="/accesso">Area riservata</Link>
             </nav>
           </div>
+          <div className="border-t border-white/10">
+            <p className="mx-auto max-w-5xl px-4 py-3 text-center text-xs tracking-wide text-mare-200">
+              Powered by <span className="font-semibold text-white">SA Industrial<sup>™</sup></span>
+            </p>
+          </div>
         </footer>
       </body>
     </html>

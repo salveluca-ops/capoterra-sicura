@@ -3,14 +3,16 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { asc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { assicuraDatiIniziali } from "@/lib/avvio";
 import { comeNumero, leggiImpostazioni } from "@/lib/impostazioni";
-import { Caricamento } from "@/components/ui";
+import { Avviso, Caricamento } from "@/components/ui";
 import { ModuloSegnalazione } from "./modulo";
 
 export const metadata: Metadata = { title: "Segnala un problema" };
 
 async function CaricaModulo() {
   await connection();
+  await assicuraDatiIniziali();
   const [tipologie, imp] = await Promise.all([
     db
       .select({ id: schema.tipologie.id, nome: schema.tipologie.nome, descrizione: schema.tipologie.descrizione })
@@ -19,6 +21,13 @@ async function CaricaModulo() {
       .orderBy(asc(schema.tipologie.ordine), asc(schema.tipologie.nome)),
     leggiImpostazioni(),
   ]);
+  if (tipologie.length === 0) {
+    return (
+      <Avviso tipo="attenzione">
+        Il modulo non è ancora disponibile: non è attiva nessuna tipologia di segnalazione. Riprova più tardi.
+      </Avviso>
+    );
+  }
   return (
     <ModuloSegnalazione
       tipologie={tipologie}
