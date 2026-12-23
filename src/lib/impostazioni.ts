@@ -34,6 +34,22 @@ export const DEFINIZIONI_IMPOSTAZIONI = {
     tipo: "numero",
     predefinito: "5",
   },
+  giorni_conservazione_foto: {
+    etichetta: "Giorni dopo la chiusura in cui le foto vengono cancellate (da 7 a 365)",
+    tipo: "numero",
+    predefinito: "90",
+  },
+  mesi_conservazione_segnalazioni: {
+    etichetta: "Mesi dopo la chiusura in cui le segnalazioni vengono cancellate (da 6 a 60)",
+    tipo: "numero",
+    predefinito: "24",
+  },
+  avviso_gestione: {
+    etichetta: "Chi gestisce il servizio (mostrato nell'informativa privacy)",
+    tipo: "testo_lungo",
+    predefinito:
+      "Il servizio è gestito dall'associazione indicata come titolare e non è un canale ufficiale del Comune: le segnalazioni vengono inoltrate agli uffici comunali competenti.",
+  },
   report_attivo: {
     etichetta: "Invio del report di mezzanotte attivo (sì/no)",
     tipo: "booleano",

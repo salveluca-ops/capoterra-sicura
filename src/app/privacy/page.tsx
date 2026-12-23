@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { giorniConservazioneFoto, mesiConservazioneSegnalazioni } from "@/lib/conservazione";
 import { leggiImpostazioni } from "@/lib/impostazioni";
 import { Avviso, Caricamento } from "@/components/ui";
 
@@ -22,6 +23,7 @@ async function Testo() {
       <p>
         {titolare}, contattabile all&apos;indirizzo {contatto}.
       </p>
+      <p>{imp.avviso_gestione}</p>
 
       <h2>Quali dati raccogliamo</h2>
       <ul>
@@ -31,8 +33,13 @@ async function Testo() {
       <p>
         Non chiediamo nome, cognome o telefono. Non salviamo l&apos;indirizzo IP: per limitare gli invii
         automatici usiamo un&apos;impronta anonima che cambia ogni giorno e viene cancellata entro 48 ore. Dalle foto
-        vengono rimossi i dati nascosti (come la posizione GPS dello scatto). Ti chiediamo di non inserire dati
-        personali nella descrizione e di evitare foto in cui si riconoscano persone o targhe.
+        vengono rimossi i dati nascosti (come la posizione GPS dello scatto e il modello del telefono). Ti
+        chiediamo di non inserire dati personali nella descrizione e di evitare foto in cui si riconoscano persone,
+        targhe o l&apos;interno di abitazioni.
+      </p>
+      <p>
+        Se una foto mostra comunque persone o targhe riconoscibili, gli amministratori la cancellano e non la
+        inoltrano agli uffici.
       </p>
 
       <h2>Perché li trattiamo</h2>
@@ -47,6 +54,11 @@ async function Testo() {
         </li>
       </ul>
 
+      <p>
+        I dati non vengono usati per nessun altro scopo: in particolare non sono usati per finalità politiche,
+        elettorali o di propaganda, non servono a contattarti per altri motivi e non sono ceduti a terzi.
+      </p>
+
       <h2>Chi può vederli</h2>
       <p>
         Le segnalazioni non sono pubblicate sul sito. Le vedono gli amministratori dell&apos;associazione e i
@@ -58,7 +70,10 @@ async function Testo() {
       <h2>Per quanto tempo</h2>
       <ul>
         <li>L&apos;email viene cancellata automaticamente quando la segnalazione viene chiusa.</li>
-        <li>Le segnalazioni e le foto sono conservate per [periodo da definire, es. 24 mesi] dalla chiusura.</li>
+        <li>Le foto vengono cancellate {giorniConservazioneFoto(imp)} giorni dopo la chiusura della segnalazione.</li>
+        <li>
+          Le segnalazioni vengono cancellate {mesiConservazioneSegnalazioni(imp)} mesi dopo la chiusura.
+        </li>
       </ul>
 
       <h2>I tuoi diritti</h2>
